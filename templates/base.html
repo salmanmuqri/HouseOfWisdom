@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HouseOfWisdom{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        {% if current_user.is_authenticated %}
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>📚 HouseOfWisdom</h2>
+                <p>Welcome, {{ current_user.name }}</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('dashboard.dashboard') }}" class="nav-link">📊 Dashboard</a></li>
+                <li><a href="{{ url_for('members.list_members') }}" class="nav-link">👥 Members</a></li>
+                <li><a href="{{ url_for('books.list_books') }}" class="nav-link">📖 Books</a></li>
+                <li><a href="{{ url_for('transactions.list_transactions') }}" class="nav-link">🔄 Transactions</a></li>
+                <li><a href="{{ url_for('entries.list_entries') }}" class="nav-link">🚪 Entry Logs</a></li>
+                <li><a href="{{ url_for('entries.kiosk') }}" class="nav-link" target="_blank">🖥️ Entry Kiosk</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button onclick="toggleTheme()" class="theme-toggle">🌓 Toggle Theme</button>
+                <a href="{{ url_for('auth.logout') }}" class="logout-btn">🚪 Logout</a>
+            </div>
+        </nav>
+        {% endif %}
+        
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">
+                                {{ message }}
+                                <button onclick="this.parentElement.remove()">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

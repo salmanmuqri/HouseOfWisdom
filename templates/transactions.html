@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1>🔄 Book Transactions</h1>
+        <a href="{{ url_for('transactions.issue_book') }}" class="btn btn-primary">Issue New Book</a>
+    </div>
+</div>
+
+<script>
+// Format dates on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const dateElements = document.querySelectorAll('[data-date]');
+    dateElements.forEach(element => {
+        const dateString = element.getAttribute('data-date');
+        if (dateString && dateString !== '') {
+            element.textContent = window.formatDate(dateString);
+        }
+    });
+});
+</script>
+
+<div class="transactions-tabs">
+    <button class="tab-button active" onclick="showTab('active')">Active Issues</button>
+    <button class="tab-button" onclick="showTab('overdue')">Overdue Books</button>
+</div>
+
+<div id="active-tab" class="tab-content active">
+    <h2>Active Book Issues</h2>
+    <div class="data-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in active_transactions %}
+                <tr>
+                    <td>
+                        <div class="member-info">
+                            <strong>{{ transaction.member_name }}</strong>
+                            <p>{{ transaction.card_number }}</p>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="book-info">
+                            <strong>{{ transaction.book_title }}</strong>
+                            <p>by {{ transaction.author }}</p>
+                        </div>
+                    </td>
+                    <td>{{ format_date_for_display(transaction.issue_date.split(' ')[0]) }}</td>
+                    <td>
+                        <span>{{ format_date_for_display(transaction.due_date) }}</span>
+                        {% if transaction.same_day_return %}
+                            <span class="status" style="background-color: #fef3c7; color: #92400e; margin-left: 0.5rem;">Same Day</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status" id="status-{{ transaction.id }}">
+                            Active
+                        </span>
+                        <script>
+                            (function() {
+                                const status = window.getTransactionStatus('{{ transaction.due_date }}');
+                                const element = document.getElementById('status-{{ transaction.id }}');
+                                element.textContent = status.text;
+                                element.className = 'status ' + status.class;
+                            })();
+                        </script>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('transactions.return_book', transaction_id=transaction.id) }}" 
+                           class="btn btn-sm btn-success"
+                           onclick="return confirm('Are you sure you want to return this book?')">
+                            Return Book
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if not active_transactions %}
+    <div class="empty-state">
+        <h3>No active book issues</h3>
+        <p>All books are currently returned.</p>
+        <a href="{{ url_for('transactions.issue_book') }}" class="btn btn-primary">Issue First Book</a>
+    </div>
+    {% endif %}
+</div>
+
+<div id="overdue-tab" class="tab-content">
+    <h2>Overdue Books</h2>
+    <div class="data-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Due Date</th>
+                    <th>Days Overdue</th>
+                    <th>Fine Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in overdue_transactions %}
+                <tr class="overdue-row">
+                    <td>
+                        <div class="member-info">
+                            <strong>{{ transaction.member_name }}</strong>
+                            <p>{{ transaction.card_number }}</p>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="book-info">
+                            <strong>{{ transaction.book_title }}</strong>
+                            <p>by {{ transaction.author }}</p>
+                        </div>
+                    </td>
+                    <td>{{ format_date_for_display(transaction.due_date) }}</td>
+                    <td><span class="overdue-days">{{ transaction.days_overdue }} days</span></td>
+                    <td><span class="fine-amount">₹{{ transaction.days_overdue*2 }}</span></td>
+                    <td>
+                        <a href="{{ url_for('transactions.return_book', transaction_id=transaction.id) }}" 
+                           class="btn btn-sm btn-warning"
+                           onclick="return confirm('Return this book with ₹{{ transaction.days_overdue*2 }} fine?')">
+                            Return (₹{{ transaction.days_overdue }})
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if not overdue_transactions %}
+    <div class="empty-state">
+        <h3>No overdue books</h3>
+        <p>All books are returned on time!</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

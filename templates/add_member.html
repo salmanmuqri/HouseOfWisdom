@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Add Member - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>👥 Add New Member</h1>
+    <a href="{{ url_for('members.list_members') }}" class="btn btn-secondary">Back to Members</a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="card_number">Card Number *</label>
+                <input type="text" id="card_number" name="card_number" required>
+                <small>Unique identification number for the member</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="member_type">Member Type *</label>
+                <select id="member_type" name="member_type" required>
+                    <option value="student">Student</option>
+                    <option value="staff">Staff</option>
+                    <option value="faculty">Faculty</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="branch">Branch/Department</label>
+                <select id="branch" name="branch">
+                    <option value="">Select Branch</option>
+                    <option value="IT">IT</option>
+                    <option value="CE">CE</option>
+                    <option value="CO">CO</option>
+                    <option value="AIML">AIML</option>
+                    <option value="AIDS">AIDS</option>
+                    <option value="IOT">IOT</option>
+                    <option value="ME">ME</option>
+                    <option value="EE">EE</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="year">Year</label>
+                <select id="year" name="year">
+                    <option value="">Select Year</option>
+                    <option value="FE">FE</option>
+                    <option value="SE">SE</option>
+                    <option value="DSE">DSE</option>
+                    <option value="TE">TE</option>
+                    <option value="BE">BE</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="class">Class/Section</label>
+                <input type="text" id="class" name="class" placeholder="e.g., A, B1">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="3"></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Member</button>
+            <a href="{{ url_for('members.list_members') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const memberTypeSelect = document.getElementById('member_type');
+    const yearGroup = document.querySelector('label[for="year"]').parentElement;
+    const classGroup = document.querySelector('label[for="class"]').parentElement;
+    
+    function toggleFields() {
+        const memberType = memberTypeSelect.value;
+        if (memberType === 'faculty' || memberType === 'staff') {
+            yearGroup.style.display = 'none';
+            classGroup.style.display = 'none';
+            document.getElementById('year').value = '';
+            document.getElementById('class').value = '';
+        } else {
+            yearGroup.style.display = 'flex';
+            classGroup.style.display = 'flex';
+        }
+    }
+    
+    memberTypeSelect.addEventListener('change', toggleFields);
+    toggleFields(); // Initial call
+});
+</script>
+{% endblock %}

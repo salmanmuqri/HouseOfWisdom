@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Books - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1>📖 Books Management</h1>
+        <div class="header-actions">
+            <form method="GET" class="search-form">
+                <input type="text" name="search" placeholder="Search books..." value="{{ search_query }}" class="search-input">
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+            <a href="{{ url_for('books.add_book') }}" class="btn btn-primary">Add New Book</a>
+        </div>
+    </div>
+</div>
+
+<div class="data-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Title & Author</th>
+                <th>Publisher & Year</th>
+                <th>ISBN</th>
+                <th>Location</th>
+                <th>Copies</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>
+                    <div class="book-info">
+                        <strong>{{ book.title }}</strong>
+                        <p>by {{ book.author }}</p>
+                    </div>
+                </td>
+                <td>
+                    <div class="publication-info">
+                        <div>{{ book.publisher or '-' }}</div>
+                        <div>{{ book.year or '-' }}</div>
+                    </div>
+                </td>
+                <td>{{ book.isbn or '-' }}</td>
+                <td><span class="shelf-location">{{ book.shelf_location or '-' }}</span></td>
+                <td>{{ book.total_copies }}</td>
+                <td>
+                    <span class="availability {{ 'available' if book.available_copies > 0 else 'unavailable' }}">
+                        {{ book.available_copies }} available
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('books.edit_book', book_id=book.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if not books %}
+<div class="empty-state">
+    <h3>No books found</h3>
+    <p>{% if search_query %}No books match your search criteria.{% else %}Get started by adding your first book.{% endif %}</p>
+    <a href="{{ url_for('books.add_book') }}" class="btn btn-primary">Add First Book</a>
+</div>
+{% endif %}
+{% endblock %}

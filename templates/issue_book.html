@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Book - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔄 Issue New Book</h1>
+    <a href="{{ url_for('transactions.list_transactions') }}" class="btn btn-secondary">Back to Transactions</a>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="form" id="issue-form">
+        <div class="form-group">
+            <label for="member-search">Search Member</label>
+            <input type="text" id="member-search" placeholder="Type card number or name..." autocomplete="off">
+            <div id="member-results" class="search-results"></div>
+            <input type="hidden" id="member_id" name="member_id" required>
+            <div id="selected-member" class="selected-item"></div>
+        </div>
+        
+        <div class="form-group">
+            <label for="book-search">Search Available Book</label>
+            <input type="text" id="book-search" placeholder="Type title, author, or ISBN..." autocomplete="off">
+            <div id="book-results" class="search-results"></div>
+            <input type="hidden" id="book_id" name="book_id" required>
+            <div id="selected-book" class="selected-item"></div>
+        </div>
+        
+        <div class="form-group">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="due_date">Due Date</label>
+                    <input type="date" id="due_date" name="due_date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="same_day_return" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="same_day_return" name="same_day_return" onchange="toggleSameDayReturn()">
+                        Same Day Return
+                    </label>
+                    <small>Check this for books that will be returned today</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Issue Book</button>
+            <a href="{{ url_for('transactions.list_transactions') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const memberSearch = document.getElementById('member-search');
+    const memberResults = document.getElementById('member-results');
+    const memberIdInput = document.getElementById('member_id');
+    const selectedMember = document.getElementById('selected-member');
+    
+    const bookSearch = document.getElementById('book-search');
+    const bookResults = document.getElementById('book-results');
+    const bookIdInput = document.getElementById('book_id');
+    const selectedBook = document.getElementById('selected-book');
+    
+    // Member search functionality
+    memberSearch.addEventListener('input', function() {
+        const query = this.value;
+        if (query.length < 2) {
+            memberResults.innerHTML = '';
+            return;
+        }
+        
+        fetch(`/members/api/search?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(members => {
+                memberResults.innerHTML = '';
+                members.forEach(member => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item';
+                    item.innerHTML = `
+                        <strong>${member.name}</strong>
+                        <p>${member.card_number} - ${member.branch || 'N/A'}</p>
+                    `;
+                    item.addEventListener('click', () => {
+                        memberIdInput.value = member.id;
+                        memberSearch.value = '';
+                        memberResults.innerHTML = '';
+                        selectedMember.innerHTML = `
+                            <div class="selected-info">
+                                <strong>${member.name}</strong>
+                                <p>Card: ${member.card_number}</p>
+                            </div>
+                            <button type="button" onclick="clearMember()" class="btn btn-sm btn-secondary">Change</button>
+                        `;
+                    });
+                    memberResults.appendChild(item);
+                });
+            });
+    });
+    
+    // Book search functionality
+    bookSearch.addEventListener('input', function() {
+        const query = this.value;
+        if (query.length < 2) {
+            bookResults.innerHTML = '';
+            return;
+        }
+        
+        fetch(`/books/api/search?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(books => {
+                bookResults.innerHTML = '';
+                books.forEach(book => {
+                    const item = document.createElement('div');
+                    item.className = 'search-result-item';
+                    item.innerHTML = `
+                        <strong>${book.title}</strong>
+                        <p>by ${book.author} - ${book.available_copies} available</p>
+                    `;
+                    item.addEventListener('click', () => {
+                        bookIdInput.value = book.id;
+                        bookSearch.value = '';
+                        bookResults.innerHTML = '';
+                        selectedBook.innerHTML = `
+                            <div class="selected-info">
+                                <strong>${book.title}</strong>
+                                <p>by ${book.author}</p>
+                            </div>
+                            <button type="button" onclick="clearBook()" class="btn btn-sm btn-secondary">Change</button>
+                        `;
+                    });
+                    bookResults.appendChild(item);
+                });
+            });
+    });
+    
+    window.clearMember = function() {
+        memberIdInput.value = '';
+        selectedMember.innerHTML = '';
+    };
+    
+    window.clearBook = function() {
+        bookIdInput.value = '';
+        selectedBook.innerHTML = '';
+    };
+    
+    // Set minimum date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const maxDate = new Date();
+    maxDate.setFullYear(maxDate.getFullYear() + 1);
+    
+    document.getElementById('due_date').min = tomorrow.toISOString().split('T')[0];
+    document.getElementById('due_date').max = maxDate.toISOString().split('T')[0];
+    document.getElementById('due_date').value = tomorrow.toISOString().split('T')[0];
+    
+    window.toggleSameDayReturn = function() {
+        const checkbox = document.getElementById('same_day_return');
+        const dueDateInput = document.getElementById('due_date');
+        dueDateInput.disabled = checkbox.checked;
+    };
+});
+</script>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Members - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1>👥 Members Management</h1>
+        <div class="header-actions">
+            <form method="GET" class="search-form">
+                <input type="text" name="search" placeholder="Search members..." value="{{ search_query }}" class="search-input">
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+            <a href="{{ url_for('members.add_member') }}" class="btn btn-primary">Add New Member</a>
+        </div>
+    </div>
+</div>
+
+<div class="data-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Card Number</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Branch/Department</th>
+                <th>Year/Class</th>
+                <th>Contact</th>
+                <th>Added</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in members %}
+            <tr>
+                <td><span class="card-number">{{ member.card_number }}</span></td>
+                <td>{{ member.name }}</td>
+                <td><span class="member-type {{ member.member_type }}">{{ member.member_type.title() }}</span></td>
+                <td>{{ member.branch or '-' }}</td>
+                <td>{{ member.year or '-' }} {{ member.class or '' }}</td>
+                <td>
+                    <div class="contact-info">
+                        <div>📞 {{ member.phone or '-' }}</div>
+                        <div>📧 {{ member.email or '-' }}</div>
+                    </div>
+                </td>
+                <td>{{ format_date_for_display(member.created_at.split(' ')[0]) if member.created_at else '-' }}</td>
+                <td>
+                    <a href="{{ url_for('members.edit_member', member_id=member.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if not members %}
+<div class="empty-state">
+    <h3>No members found</h3>
+    <p>{% if search_query %}No members match your search criteria.{% else %}Get started by adding your first member.{% endif %}</p>
+    <a href="{{ url_for('members.add_member') }}" class="btn btn-primary">Add First Member</a>
+</div>
+{% endif %}
+
+{% endblock %}

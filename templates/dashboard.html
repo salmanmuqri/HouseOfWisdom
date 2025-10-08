@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>📊 Dashboard</h1>
+        <p>Library Overview & Quick Stats</p>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_members }}</h3>
+                <p>Total Members</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">📖</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_books }}</h3>
+                <p>Total Books</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-info">
+                <h3>{{ stats.active_transactions }}</h3>
+                <p>Active Issues</p>
+            </div>
+        </div>
+        
+        <div class="stat-card warning">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-info">
+                <h3>{{ stats.overdue_books }}</h3>
+                <p>Overdue Books</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">🚪</div>
+            <div class="stat-info">
+                <h3>{{ stats.today_entries }}</h3>
+                <p>Today's Entries</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-grid">
+        <div class="dashboard-section">
+            <h2>Recent Library Entries</h2>
+            <div class="entries-list">
+                {% for entry in recent_entries %}
+                <div class="entry-item">
+                    <span class="card-number">{{ entry.card_number }}</span>
+                    <span class="member-name">{{ entry.member_name }}</span>
+                    <span class="entry-time">{{ format_time_only_for_display(entry.entry_time) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('entries.list_entries') }}" class="view-all-link">View All Entries</a>
+        </div>
+        
+        <div class="dashboard-section">
+            <h2>Overdue Books</h2>
+            <div class="overdue-list">
+                {% for transaction in overdue_transactions %}
+                <div class="overdue-item">
+                    <div class="overdue-info">
+                        <strong>{{ transaction.book_title }}</strong>
+                        <p>{{ transaction.member_name }} ({{ transaction.card_number }})</p>
+                        <span class="overdue-days">{{ transaction.days_overdue }} days overdue</span>
+                    </div>
+                    <div class="fine-amount">₹{{ transaction.days_overdue*2 }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('transactions.list_transactions') }}" class="view-all-link">View All Transactions</a>
+        </div>
+    </div>
+    
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+            <a href="{{ url_for('members.add_member') }}" class="btn btn-primary">Add New Member</a>
+            <a href="{{ url_for('books.add_book') }}" class="btn btn-primary">Add New Book</a>
+            <a href="{{ url_for('transactions.issue_book') }}" class="btn btn-success">Issue Book</a>
+            <a href="{{ url_for('entries.kiosk') }}" class="btn btn-secondary" target="_blank">Open Entry Kiosk</a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh dashboard data every 30 seconds
+function refreshDashboardData() {
+    fetch('/dashboard/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            // Update stats
+            document.querySelector('.stat-card:nth-child(5) .stat-info h3').textContent = data.today_entries;
+            
+            // Update recent entries
+            const entriesList = document.querySelector('.entries-list');
+            entriesList.innerHTML = '';
+            data.recent_entries.forEach(entry => {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = 'entry-item';
+                entryDiv.innerHTML = `
+                    <span class="card-number">${entry.card_number}</span>
+                    <span class="member-name">${entry.member_name}</span>
+                    <span class="entry-time">${entry.formatted_time}</span>
+                `;
+                entriesList.appendChild(entryDiv);
+            });
+        })
+        .catch(error => console.log('Dashboard refresh error:', error));
+}
+
+// Refresh every 30 seconds
+setInterval(refreshDashboardData, 30000);
+
+</script>
+{% endblock %}

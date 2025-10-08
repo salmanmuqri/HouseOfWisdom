@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Entry Logs - HouseOfWisdom{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <h1>🚪 Library Entry Logs</h1>
+        <div class="header-actions">
+            <form method="GET" class="search-form">
+                <input type="date" name="date" value="{{ selected_date }}" class="search-input">
+                <button type="submit" class="btn btn-secondary">Filter by Date</button>
+            </form>
+            <a href="{{ url_for('entries.kiosk') }}" class="btn btn-primary" target="_blank">Open Entry Kiosk</a>
+        </div>
+    </div>
+</div>
+
+<div class="entries-tabs">
+    <button class="tab-button active" onclick="showTab('today')">
+        {% if selected_date %}
+            {{ selected_date }} Entries ({{ filtered_entries|length }})
+        {% else %}
+            Today's Entries ({{ today_entries|length }})
+        {% endif %}
+    </button>
+    <button class="tab-button" onclick="showTab('recent')">Recent Entries</button>
+</div>
+
+<div id="today-tab" class="tab-content active">
+    <h2>
+        {% if selected_date %}
+            Library Entries for {{ selected_date }}
+        {% else %}
+            Today's Library Entries
+        {% endif %}
+    </h2>
+    <div class="data-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Card Number</th>
+                    <th>Member Name</th>
+                    <th>Entry Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set entries_to_show = filtered_entries if selected_date else today_entries %}
+                {% for entry in entries_to_show %}
+                <tr>
+                    <td><span class="entry-time">{{ format_time_only_for_display(entry.entry_time) }}</span></td>
+                    <td><span class="card-number">{{ entry.card_number }}</span></td>
+                    <td>{{ entry.member_name }}</td>
+                    <td><span class="status success">✓ Entered</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if not entries_to_show %}
+    <div class="empty-state">
+        <h3>No entries found</h3>
+        <p>
+            {% if selected_date %}
+                No members entered the library on {{ selected_date }}.
+            {% else %}
+                No members have entered the library today.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<div id="recent-tab" class="tab-content">
+    <h2>Recent Library Entries</h2>
+    <div class="data-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Card Number</th>
+                    <th>Member Name</th>
+                    <th>Entry Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in recent_entries %}
+                <tr>
+                    <td>
+                        <div class="datetime-info">
+                            <div>{{ format_date_for_display(entry.entry_time.split(' ')[0]) }}</div>
+                            <div>{{ format_time_only_for_display(entry.entry_time) }}</div>
+                        </div>
+                    </td>
+                    <td><span class="card-number">{{ entry.card_number }}</span></td>
+                    <td>{{ entry.member_name }}</td>
+                    <td><span class="status success">✓ Entered</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
